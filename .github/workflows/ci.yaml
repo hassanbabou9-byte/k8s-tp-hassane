@@ -1,0 +1,52 @@
+name: ci-api
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer les d?pendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r api/requirements.txt pytest
+
+      - name: Executer les tests
+        run: python -m pytest -v
+
+      - name: Se connecter a GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construire et publier
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          push: true
+          tags: ghcr.io/hassanbabou9-byte/ensah-api:${{ github.sha }}
+
+      - name: Mettre a jour le tag Helm
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          wget -qO /tmp/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+          chmod +x /tmp/yq
+          /tmp/yq -i '.api.image.tag = strenv(GITHUB_SHA)' ensah-app/values-dev.yaml
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add ensah-app/values-dev.yaml
+          git diff --cached --quiet || git commit -m "ci: api ${GITHUB_SHA::7}"
+          git push

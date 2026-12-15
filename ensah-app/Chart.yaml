@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ensah-app
+description: Application ENSAH d?ploy?e avec Helm
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

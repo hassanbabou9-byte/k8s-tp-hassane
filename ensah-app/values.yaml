@@ -1,0 +1,7 @@
+api:
+  image:
+    repository: ghcr.io/hassanbabou9-byte/ensah-api
+    tag: latest
+  replicas: 2
+  port: 5000
+  servicePort: 80
