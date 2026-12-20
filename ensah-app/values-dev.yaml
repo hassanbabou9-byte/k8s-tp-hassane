@@ -1,7 +1,7 @@
 api:
   image:
     repository: ghcr.io/hassanbabou9-byte/ensah-api
-    tag: 4113834a16317d16a3132658c9599eb84038b4c8
+    tag: 7fb31bbf5026f353b742465435d9a141a7bf1816
   replicas: 2
   port: 5000
   servicePort: 80
