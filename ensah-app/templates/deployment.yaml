@@ -22,12 +22,12 @@ spec:
           readinessProbe:
             httpGet:
               path: /api/health
-              port: http
+              port: 5999
             initialDelaySeconds: 5
             periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /api/health
-              port: http
+              port: 5999
             initialDelaySeconds: 10
             periodSeconds: 10
